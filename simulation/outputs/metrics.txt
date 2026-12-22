@@ -1,0 +1,54 @@
+=== ITB EL4031 Inverted Pendulum Rig #2 — Design & Simulation Metrics ===
+
+--- Derived Physical Parameters ---
+M = 0.3200 kg, m = 0.1750 kg, l = 0.1600 m, R_rod = 0.0030 m, g = 9.80 m/s^2
+I       = 1.493727e-03 kg*m^2
+R_tot   = 2.6100 ohm
+M_eff   = 0.584490 kg
+b_eff   = 41.673934 N*s/m
+alpha   = 3.881773 N/V
+Ts      = 0.0050 s (200 Hz), V_max = 9.50 V, x_lim = 0.20 m, theta_max = 30.0 deg
+
+--- Weights ---
+Q_diag  = [100.0, 4.0, 150.0, 2.0]
+R_lqr   = [[0.1]]
+Luen s  = [-28.0, -32.0, -36.0, -40.0]
+
+--- Structural & Stability Verification ---
+rank(ctrb_c) = 4/4, rank(obsv_c) = 4/4
+rank(ctrb_d) = 4/4, rank(obsv_d) = 4/4
+Open-loop continuous max Re(s) = 6.843380 (> 0 confirms unstable upright)
+Open-loop discrete   max |z|   = 1.034809 (> 1 confirms unstable upright)
+DARE P min eigenvalue          = 3.168176e+00 (> 0 confirms P positive definite)
+Discrete Lyapunov residual     = 2.140864e-11
+Closed-loop (Ad-Bd*K)  max |z| = 0.988048
+Luenberger (Ad-L*Cd)   max |z| = 0.869358
+Kalman (Ad-L_K*Cd)     max |z| = 0.839695
+8x8 Sep. Princ. (Luen) max |z| = 0.988048
+8x8 Sep. Princ. (Kalm) max |z| = 0.988048
+
+--- Gains ---
+K_LQR    = [-24.936444 -31.004417 -63.920283  -8.9539  ]
+L_LUEN   =
+[[ 0.111974  0.007473]
+ [ 1.28166  -0.224699]
+ [ 0.454558  0.231602]
+ [ 1.661736  4.667396]]
+L_KALMAN =
+[[2.846518e-01 7.498910e-03]
+ [6.152441e-01 1.978439e-01]
+ [1.033259e-01 3.716840e-01]
+ [8.582107e+00 1.155608e+01]]
+
+--- Nonlinear Simulation (theta0 = 8 deg, observer mismatch, pole nudge @ 2.0 s) ---
+  fd    : failed=False | peak |x|=0.0553 m | peak |theta|=8.00 deg | peak |u_cmd|=8.87 V | peak |u_sat|=8.87 V
+  luen  : failed=False | peak |x|=0.0592 m | peak |theta|=8.00 deg | peak |u_cmd|=5.95 V | peak |u_sat|=5.95 V
+  kalman: failed=False | peak |x|=0.0463 m | peak |theta|=8.00 deg | peak |u_cmd|=10.87 V | peak |u_sat|=9.50 V
+
+--- Max Recoverable Initial Tilt Angle (x0 = 0, within |x| <= x_lim) ---
+  DLQR + Filtered FD : 21.0 deg
+  DLQR + Luenberger  : 21.0 deg
+  DLQR + Kalman      : 21.0 deg
+
+Generated C++ header: C:\Users\ibrah\Documents\inverted-pendulum-skm\firmware\include\config_generated.h
+Saved plots: C:\Users\ibrah\Documents\inverted-pendulum-skm\simulation\outputs\sim_comparison.png, C:\Users\ibrah\Documents\inverted-pendulum-skm\simulation\outputs\pole_zero_map.png

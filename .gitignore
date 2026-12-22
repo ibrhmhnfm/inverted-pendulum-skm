@@ -1,0 +1,49 @@
+# Local-only agent guidelines (never commit)
+AGENTS.md
+
+# PlatformIO / Firmware build artifacts
+firmware/.pio/
+firmware/.vscode/
+*.elf
+*.bin
+*.map
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Raw test videos (upload to YouTube; link in README.md)
+*.mp4
+*.mov
+*.mkv
+*.avi
+
+# LaTeX build artifacts
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
+report/*.toc
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# OS / Editor clutter
+.DS_Store
+Thumbs.db
+
+# Explicitly keep CSV experiment logs
+!logs/
+!logs/**/*.csv
