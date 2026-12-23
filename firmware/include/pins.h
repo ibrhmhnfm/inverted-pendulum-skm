@@ -70,6 +70,6 @@ constexpr int   MOTOR_DIR_SIGN = -1;     // Lab-verified: positive m1 voltage mo
 constexpr uint32_t PWM_FREQ_HZ       = 1000;  // [Hz] BJT-friendly PWM frequency for L298N
 constexpr uint8_t  PWM_RES_BITS      = 10;    // [bits] 10-bit resolution (0..1023)
 constexpr uint8_t  PWM_LEDC_CHANNEL  = 0;     // LEDC channel (used on Arduino-ESP32 < 3.0)
-constexpr uint16_t PWM_DEADZONE_DUTY = 740;   // Lab-tuned: breaks static friction around 2-3 V at kDeadzoneKneeVolts (1.5 V)
+constexpr uint16_t PWM_DEADZONE_DUTY = 620;   // Lab-tuned (m2_softdz): soft deadzone knee duty at kDeadzoneKneeVolts (1.0 V)
 
 }  // namespace hw

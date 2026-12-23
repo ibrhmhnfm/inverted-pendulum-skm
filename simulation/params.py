@@ -23,7 +23,7 @@ class PlantParams:
     l: float = 0.1575          # [m] Half pendulum length L/2, pivot to COM (2*l = 0.315 m)
     R_rod: float = 0.001945    # [m] Measured solid-cylinder rod radius (diameter 3.89 mm)
     g: float = 9.8             # [m/s^2] Gravitational acceleration
-    b_rail: float = 3.0        # [N*s/m] Linear rail viscous damping (b_eff = 10.62 N*s/m; Coulomb stiction handled by deadzone ramp)
+    b_rail: float = 12.0       # [N*s/m] Mechanical rail/belt viscous damping (b_eff = 19.62 N*s/m -> ~0.37 m/s @ 9.5 V)
     c_pivot: float = 0.0       # [N*m*s/rad] Pendulum pivot viscous damping (fit from free-swing via identify_rig.py)
 
     # ------------------------------------------------------------------
@@ -106,10 +106,9 @@ class PlantParams:
 @dataclass(frozen=True)
 class DesignWeights:
     # DLQR cost matrices (state = [x, x_dot, theta, theta_dot], input = [V])
-    # Tuned on DME25B6HPA 12 V 3 W + b_rail = 3.0 N*s/m (b_eff = 10.62 N*s/m):
-    # |K_x| ~ 14.7, |K_xd| ~ 35.6, |K_theta| ~ 113.7, |K_thetad| ~ 13.7 (|K_theta / K_xd| = 3.20 >= 3.0).
-    Q: np.ndarray = field(default_factory=lambda: np.diag([60.0, 0.05, 1800.0, 14.0]))
-    R_lqr: np.ndarray = field(default_factory=lambda: np.array([[0.20]]))
+    # Restored m2_softdz tuning on DME25B6HPA 12 V 3 W + b_rail = 12.0 N*s/m (b_eff = 19.62 N*s/m).
+    Q: np.ndarray = field(default_factory=lambda: np.diag([150.0, 0.5, 180.0, 2.0]))
+    R_lqr: np.ndarray = field(default_factory=lambda: np.array([[0.60]]))
 
     # Luenberger observer desired continuous-time poles (mapped via z = exp(s * Ts))
     luen_s_poles: np.ndarray = field(default_factory=lambda: np.array([-28.0, -32.0, -36.0, -40.0]))

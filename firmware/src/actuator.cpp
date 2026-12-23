@@ -8,7 +8,7 @@
 
 namespace {
 constexpr float kIdleDeadbandVolts = 0.08f;
-constexpr float kDeadzoneKneeVolts = 1.5f;
+constexpr float kDeadzoneKneeVolts = 1.0f;
 }  // namespace
 
 void Actuator::begin() {
