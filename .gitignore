@@ -2,8 +2,8 @@
 AGENTS.md
 
 # PlatformIO / Firmware build artifacts
-firmware/.pio/
-firmware/.vscode/
+**/.pio/
+**/.vscode/
 *.elf
 *.bin
 *.map

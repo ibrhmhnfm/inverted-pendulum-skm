@@ -409,9 +409,9 @@ def save_plots(
     fig.savefig(out_dir / "sim_comparison.png", dpi=160)
     plt.close(fig)
 
-    # 2. Discrete z-plane pole map
-    fig, ax = plt.subplots(figsize=(6.5, 6.5))
-    ang = np.linspace(0.0, 2.0 * math.pi, 400)
+    # 2. Discrete z-plane pole map with zoomed inset near z = 1 (IEEE two-column ready)
+    fig, ax = plt.subplots(figsize=(6.8, 6.2))
+    ang = np.linspace(0.0, 2.0 * math.pi, 600)
     ax.plot(np.cos(ang), np.sin(ang), "k--", linewidth=1.0, label="Unit circle |z|=1")
 
     ol = design["eig_ol_d"]
@@ -419,24 +419,41 @@ def save_plots(
     obs_l = design["eig_obs_luen"]
     obs_k = design["eig_obs_kalman"]
 
-    ax.scatter(ol.real, ol.imag, marker="x", s=80, color="gray", label="Open-loop Ad")
-    ax.scatter(cl.real, cl.imag, marker="o", s=70, color="#1f77b4", label="Closed-loop (Ad - Bd*K)")
-    ax.scatter(obs_l.real, obs_l.imag, marker="^", s=70, color="#d62728", label="Luenberger (Ad - L_LUEN*Cd)")
-    ax.scatter(obs_k.real, obs_k.imag, marker="s", s=55, color="#2ca02c", label="Kalman (Ad - L_KALMAN*Cd)")
+    ax.scatter(ol.real, ol.imag, marker="x", s=80, linewidths=1.8, color="#555555", label="Open-loop Ad", zorder=4)
+    ax.scatter(cl.real, cl.imag, marker="o", s=65, color="#1f77b4", label="Closed-loop (Ad - Bd*K)", zorder=5)
+    ax.scatter(obs_l.real, obs_l.imag, marker="^", s=70, color="#d62728", label="Luenberger (Ad - L_LUEN*Cd)", zorder=5)
+    ax.scatter(obs_k.real, obs_k.imag, marker="s", s=55, color="#2ca02c", label="Kalman (Ad - L_KALMAN*Cd)", zorder=5)
 
     ax.axhline(0.0, color="k", linewidth=0.5, alpha=0.4)
     ax.axvline(0.0, color="k", linewidth=0.5, alpha=0.4)
     ax.set_aspect("equal", "box")
-    ax.set_xlim(-0.2, 1.15)
-    ax.set_ylim(-0.65, 0.65)
+    ax.set_xlim(-0.20, 1.12)
+    ax.set_ylim(-0.66, 0.66)
     ax.set_xlabel("Re(z)")
     ax.set_ylabel("Im(z)")
     ax.set_title("Discrete-Time Eigenvalues (Ts = 5 ms)")
     ax.grid(True, alpha=0.35)
-    ax.legend(loc="upper left", fontsize=8)
+    ax.legend(loc="upper left", fontsize=8, framealpha=0.92)
+
+    # Zoomed inset around Re(z) in [0.94, 1.06], Im(z) in [-0.06, 0.06]
+    axins = ax.inset_axes([0.09, 0.06, 0.42, 0.36])
+    axins.plot(np.cos(ang), np.sin(ang), "k--", linewidth=1.0)
+    axins.scatter(ol.real, ol.imag, marker="x", s=75, linewidths=1.8, color="#555555", zorder=4)
+    axins.scatter(cl.real, cl.imag, marker="o", s=60, color="#1f77b4", zorder=5)
+    axins.scatter(obs_l.real, obs_l.imag, marker="^", s=60, color="#d62728", zorder=5)
+    axins.scatter(obs_k.real, obs_k.imag, marker="s", s=50, color="#2ca02c", zorder=5)
+    axins.axhline(0.0, color="k", linewidth=0.5, alpha=0.4)
+    axins.axvline(1.0, color="k", linewidth=0.5, linestyle=":", alpha=0.45)
+    axins.set_xlim(0.94, 1.06)
+    axins.set_ylim(-0.06, 0.06)
+    axins.set_aspect("equal", "box")
+    axins.grid(True, alpha=0.35)
+    axins.tick_params(labelsize=7.5)
+    axins.set_title("Zoom near z = 1", fontsize=8.5, pad=3)
+    ax.indicate_inset_zoom(axins, edgecolor="0.35", linewidth=0.9)
 
     fig.tight_layout()
-    fig.savefig(out_dir / "pole_zero_map.png", dpi=160)
+    fig.savefig(out_dir / "pole_zero_map.png", dpi=300)
     plt.close(fig)
 
 

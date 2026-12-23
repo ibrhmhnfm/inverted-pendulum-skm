@@ -7,7 +7,8 @@
 #include "pins.h"
 
 namespace {
-constexpr float kIdleDeadbandVolts = 0.02f;
+constexpr float kIdleDeadbandVolts = 0.08f;
+constexpr float kDeadzoneKneeVolts = 1.5f;
 }  // namespace
 
 void Actuator::begin() {
@@ -76,14 +77,25 @@ float Actuator::writeVoltage(float u_cmd) {
         digitalWrite(hw::PIN_MOTOR_IN2, HIGH);
     }
 
-    // Normalized magnitude in [0, 1] with optional deadzone compensation hook
-    const float frac = mag / cfg::V_MAX;
+    // Continuous piecewise-linear soft deadzone ramp:
+    //   |u_sat| <= kDeadzoneKneeVolts : 0 -> PWM_DEADZONE_DUTY
+    //   |u_sat| >  kDeadzoneKneeVolts : PWM_DEADZONE_DUTY -> max_duty_ (1023)
     uint32_t duty = 0;
-    if (hw::PWM_DEADZONE_DUTY > 0 && hw::PWM_DEADZONE_DUTY < max_duty_) {
-        const float span = static_cast<float>(max_duty_ - hw::PWM_DEADZONE_DUTY);
-        duty = static_cast<uint32_t>(hw::PWM_DEADZONE_DUTY + lroundf(frac * span));
+    if (hw::PWM_DEADZONE_DUTY > 0 && hw::PWM_DEADZONE_DUTY < max_duty_ && cfg::V_MAX > kDeadzoneKneeVolts) {
+        if (mag <= kDeadzoneKneeVolts) {
+            const float ramp = (mag / kDeadzoneKneeVolts) * static_cast<float>(hw::PWM_DEADZONE_DUTY);
+            duty = static_cast<uint32_t>(lroundf(ramp));
+        } else {
+            const float frac = (mag - kDeadzoneKneeVolts) / (cfg::V_MAX - kDeadzoneKneeVolts);
+            const float span = static_cast<float>(max_duty_ - hw::PWM_DEADZONE_DUTY);
+            duty = static_cast<uint32_t>(lroundf(static_cast<float>(hw::PWM_DEADZONE_DUTY) + frac * span));
+        }
     } else {
+        const float frac = mag / cfg::V_MAX;
         duty = static_cast<uint32_t>(lroundf(frac * static_cast<float>(max_duty_)));
+    }
+    if (duty > max_duty_) {
+        duty = max_duty_;
     }
 
     writeDuty(duty);

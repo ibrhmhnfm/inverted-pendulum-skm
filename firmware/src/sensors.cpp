@@ -20,8 +20,12 @@ float Sensors::wrapAngle(float rad) {
 }
 
 void Sensors::begin() {
+#if HAS_LIMIT_SWITCHES
     // Configure limit switches (GPIO 34/35/36/39 are input-only with no internal pull-ups)
     auto configureLimitPin = [](int pin) {
+        if (pin < 0) {
+            return;
+        }
         if (pin >= 34) {
             pinMode(pin, INPUT);
         } else {
@@ -30,6 +34,7 @@ void Sensors::begin() {
     };
     configureLimitPin(hw::PIN_LIMIT_LEFT);
     configureLimitPin(hw::PIN_LIMIT_RIGHT);
+#endif
 
     // Hardware PCNT 4x full quadrature with maximum hardware glitch filter (1023 APB ticks ~12.8 us)
     ESP32Encoder::useInternalWeakPullResistors = puType::none;
@@ -58,8 +63,16 @@ float Sensors::readPoleAngleRad(int64_t& raw_counts) const {
 }
 
 bool Sensors::readLimitSwitch(int pin) {
+#if HAS_LIMIT_SWITCHES
+    if (pin < 0) {
+        return false;
+    }
     const int level = digitalRead(pin);
     return hw::LIMIT_ACTIVE_LOW ? (level == LOW) : (level == HIGH);
+#else
+    (void)pin;
+    return false;
+#endif
 }
 
 void Sensors::zeroUpright() {
